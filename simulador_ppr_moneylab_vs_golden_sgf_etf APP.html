@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador PPR: Optimize MoneyLab vs. Golden SGF ETF</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Evitar qualquer scroll horizontal acidental na página principal */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        /* Estilo personalizado para os sliders com alvo de toque confortável */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #4f46e5;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            background: #4f46e5;
+        }
+        /* Scroll suave na tabela em iOS/mobile */
+        .table-scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Contentor Principal -->
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
+
+        <!-- Cabeçalho -->
+        <header class="mb-5 sm:mb-8">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] sm:text-xs font-semibold tracking-wide uppercase mb-2 sm:mb-3">
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                Simulador Comparativo PPR
+            </div>
+            <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                Optimize MoneyLab vs. Golden SGF ETF
+            </h1>
+            <p class="mt-1.5 sm:mt-2 text-xs sm:text-base text-slate-600 max-w-3xl">
+                Compara a evolução do teu investimento e o impacto real das comissões ao longo do tempo, considerando a taxa de imposto reduzida dos PPRs em Portugal.
+            </p>
+        </header>
+
+        <!-- Secção de Controlos (Apenas 3 controlos personalizáveis) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-7 mb-5 sm:mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
+                
+                <!-- Controlo 1: Montante Inicial -->
+                <div class="space-y-2.5 w-full">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="initialInput" class="text-sm font-semibold text-slate-700">
+                            Montante Inicial
+                        </label>
+                        <div class="relative w-32 sm:w-36 shrink-0">
+                            <input type="number" id="initialInput" min="100" max="50000" step="100" value="1000"
+                                class="w-full min-h-[44px] text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 pr-7 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-medium">€</span>
+                        </div>
+                    </div>
+                    <div class="py-1.5">
+                        <input type="range" id="initialSlider" min="100" max="50000" step="100" value="1000">
+                    </div>
+                    <div class="flex justify-between text-[11px] sm:text-xs text-slate-400 font-medium">
+                        <span>100 €</span>
+                        <span>50.000 €</span>
+                    </div>
+                </div>
+
+                <!-- Controlo 2: Reforço Mensal -->
+                <div class="space-y-2.5 w-full">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="monthlyInput" class="text-sm font-semibold text-slate-700">
+                            Reforço Mensal
+                        </label>
+                        <div class="relative w-32 sm:w-36 shrink-0">
+                            <input type="number" id="monthlyInput" min="0" max="1000" step="25" value="150"
+                                class="w-full min-h-[44px] text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 pr-7 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-medium">€</span>
+                        </div>
+                    </div>
+                    <div class="py-1.5">
+                        <input type="range" id="monthlySlider" min="0" max="1000" step="25" value="150">
+                    </div>
+                    <div class="flex justify-between text-[11px] sm:text-xs text-slate-400 font-medium">
+                        <span>0 €</span>
+                        <span>1.000 €</span>
+                    </div>
+                </div>
+
+                <!-- Controlo 3: Horizonte Temporal -->
+                <div class="space-y-2.5 w-full">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="yearsInput" class="text-sm font-semibold text-slate-700">
+                            Horizonte Temporal
+                        </label>
+                        <div class="relative w-32 sm:w-36 shrink-0">
+                            <input type="number" id="yearsInput" min="5" max="40" step="1" value="30"
+                                class="w-full min-h-[44px] text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 pr-12 text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs sm:text-sm font-medium">anos</span>
+                        </div>
+                    </div>
+                    <div class="py-1.5">
+                        <input type="range" id="yearsSlider" min="5" max="40" step="1" value="30">
+                    </div>
+                    <div class="flex justify-between text-[11px] sm:text-xs text-slate-400 font-medium">
+                        <span>5 anos</span>
+                        <span>40 anos</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Nota discreta com os pressupostos fixos -->
+            <div class="mt-5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-slate-500">
+                <span class="font-semibold text-slate-600 w-full sm:w-auto">Pressupostos fixos:</span>
+                <span>• Mercado bruto: <strong>8,00%/ano</strong></span>
+                <span>• MoneyLab (TEC 1,70%): <strong>6,30%/ano líq.</strong></span>
+                <span>• Golden SGF (TEC 1,00%): <strong>7,00%/ano líq.</strong></span>
+                <span>• IRS mais-valias: <strong>8%</strong></span>
+            </div>
+        </section>
+
+        <!-- Cartões de Resumo (KPIs) - 2 colunas compactas em mobile, 4 em desktop -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 mb-5 sm:mb-8">
+            
+            <!-- KPI 1: Total Investido -->
+            <div class="bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-5">
+                <p class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">Total Investido</p>
+                <p id="kpiInvested" class="mt-1 sm:mt-2 text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tabular-nums truncate">—</p>
+                <p id="kpiInvestedSub" class="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-500 truncate">Ao longo de 30 anos</p>
+            </div>
+
+            <!-- KPI 2: Valor Líquido MoneyLab -->
+            <div class="bg-white rounded-xl sm:rounded-2xl border border-indigo-200/80 shadow-sm p-3.5 sm:p-5">
+                <div class="flex items-center justify-between gap-1">
+                    <p class="text-[10px] sm:text-xs font-semibold text-indigo-700 uppercase tracking-wider truncate">MoneyLab Líq.</p>
+                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-indigo-600 shrink-0"></span>
+                </div>
+                <p id="kpiMoneyLab" class="mt-1 sm:mt-2 text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tabular-nums truncate">—</p>
+                <p class="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-500 truncate">6,30%/ano</p>
+            </div>
+
+            <!-- KPI 3: Valor Líquido Golden SGF -->
+            <div class="bg-white rounded-xl sm:rounded-2xl border border-emerald-200/80 shadow-sm p-3.5 sm:p-5">
+                <div class="flex items-center justify-between gap-1">
+                    <p class="text-[10px] sm:text-xs font-semibold text-emerald-700 uppercase tracking-wider truncate">Golden SGF Líq.</p>
+                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                </div>
+                <p id="kpiGolden" class="mt-1 sm:mt-2 text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tabular-nums truncate">—</p>
+                <p class="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-500 truncate">7,00%/ano</p>
+            </div>
+
+            <!-- KPI 4: Diferença pelas Comissões -->
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-xl sm:rounded-2xl shadow-sm p-3.5 sm:p-5 text-white">
+                <p class="text-[10px] sm:text-xs font-semibold text-emerald-100 uppercase tracking-wider truncate">Dif. Comissões</p>
+                <p id="kpiDiff" class="mt-1 sm:mt-2 text-lg sm:text-2xl lg:text-3xl font-extrabold tabular-nums truncate">—</p>
+                <p id="kpiDiffSub" class="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-emerald-100 truncate">Vantagem líquida</p>
+            </div>
+
+        </section>
+
+        <!-- Secção do Gráfico Simplificado -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-7 mb-5 sm:mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-6">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Evolução do Valor Líquido</h2>
+                    <p class="text-[11px] sm:text-sm text-slate-500">Valores líquidos de comissões (TEC) e do IRS de 8% sobre mais-valias.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Golden SGF
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> MoneyLab
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 border-t-2 border-dashed border-slate-400"></span> Investido
+                    </span>
+                </div>
+            </div>
+            <!-- Altura fixa adequada em mobile (280px) e maior em desktop (380px) -->
+            <div class="relative w-full h-[280px] sm:h-[340px] lg:h-[380px]">
+                <canvas id="pprChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Secção da Tabela Detalhada -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-4 sm:p-7 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Tabela Detalhada de Evolução</h2>
+                    <p class="text-[11px] sm:text-sm text-slate-500 mt-0.5">Projeção de 5 em 5 anos até ao horizonte selecionado.</p>
+                </div>
+                <span class="sm:hidden inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium shrink-0">
+                    Desliza &rarr;
+                </span>
+            </div>
+            <div class="table-scroll-container">
+                <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-[10px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 text-left font-semibold whitespace-nowrap sticky left-0 z-10 bg-slate-50 shadow-[1px_0_0_0_#e2e8f0]">Horizonte</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap">Total Investido</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-indigo-900">MoneyLab Bruto</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-slate-500">Imposto 8%</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-indigo-700 bg-indigo-50/50">MoneyLab Líq.</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-emerald-900">Golden SGF Bruto</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-slate-500">Imposto 8%</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-emerald-700 bg-emerald-50/50">Golden SGF Líq.</th>
+                            <th class="py-3 px-3 sm:py-3.5 sm:px-4 font-semibold whitespace-nowrap text-teal-800">Dif. Comissões</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100 tabular-nums">
+                        <!-- Linhas geradas dinamicamente via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="mt-6 sm:mt-8 text-center text-[11px] sm:text-xs text-slate-400 px-2">
+            <p>Simulação meramente indicativa baseada em taxas médias constantes. A rentabilidade real dos mercados varia ao longo do tempo e não constitui garantia de retorno futuro.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Parâmetros fixos da simulação
+        const RATE_MONEYLAB = 0.063; // 8,00% bruto - 1,70% TEC = 6,30%/ano
+        const RATE_GOLDEN = 0.07;    // 8,00% bruto - 1,00% TEC = 7,00%/ano
+        const TAX_RATE = 0.08;       // 8% IRS sobre mais-valias no resgate PPR
+
+        // Formatador monetário português (ex: 157.237 €)
+        const formatEUR = (val) => {
+            const rounded = Math.round(val);
+            return new Intl.NumberFormat('pt-PT', {
+                maximumFractionDigits: 0,
+                minimumFractionDigits: 0
+            }).format(rounded) + ' €';
+        };
+
+        /**
+         * Calcula o valor bruto, mais-valia, imposto e valor líquido para um dado ano
+         * utilizando capitalização mensal.
+         */
+        function calculateScenario(initial, monthly, years, annualRate) {
+            const months = years * 12;
+            const monthlyRate = annualRate / 12;
+            const invested = initial + monthly * months;
+
+            let gross = 0;
+            if (monthlyRate === 0) {
+                gross = invested;
+            } else {
+                const factor = Math.pow(1 + monthlyRate, months);
+                gross = initial * factor + monthly * ((factor - 1) / monthlyRate);
+            }
+
+            const gain = Math.max(0, gross - invested);
+            const tax = gain * TAX_RATE;
+            const net = gross - tax;
+
+            return { invested, gross, tax, net };
+        }
+
+        // Referências aos elementos do DOM
+        const initialInput = document.getElementById('initialInput');
+        const initialSlider = document.getElementById('initialSlider');
+        const monthlyInput = document.getElementById('monthlyInput');
+        const monthlySlider = document.getElementById('monthlySlider');
+        const yearsInput = document.getElementById('yearsInput');
+        const yearsSlider = document.getElementById('yearsSlider');
+
+        const kpiInvested = document.getElementById('kpiInvested');
+        const kpiInvestedSub = document.getElementById('kpiInvestedSub');
+        const kpiMoneyLab = document.getElementById('kpiMoneyLab');
+        const kpiGolden = document.getElementById('kpiGolden');
+        const kpiDiff = document.getElementById('kpiDiff');
+        const tableBody = document.getElementById('tableBody');
+
+        // Variável do gráfico Chart.js
+        let chartInstance = null;
+
+        /**
+         * Inicializa ou atualiza o gráfico de linhas simplificado
+         */
+        function updateChart(initial, monthly, maxYears) {
+            const labels = [];
+            const investedSeries = [];
+            const moneyLabNetSeries = [];
+            const goldenNetSeries = [];
+
+            for (let y = 0; y <= maxYears; y++) {
+                labels.push(y === 0 ? 'Início' : `${y} a`);
+                const ml = calculateScenario(initial, monthly, y, RATE_MONEYLAB);
+                const gs = calculateScenario(initial, monthly, y, RATE_GOLDEN);
+
+                investedSeries.push(Math.round(ml.invested));
+                moneyLabNetSeries.push(Math.round(ml.net));
+                goldenNetSeries.push(Math.round(gs.net));
+            }
+
+            const ctx = document.getElementById('pprChart').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = goldenNetSeries;
+                chartInstance.data.datasets[1].data = moneyLabNetSeries;
+                chartInstance.data.datasets[2].data = investedSeries;
+                chartInstance.update();
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Golden SGF ETF PPR (Líquido)',
+                            data: goldenNetSeries,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.25
+                        },
+                        {
+                            label: 'Optimize MoneyLab Ações (Líquido)',
+                            data: moneyLabNetSeries,
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.08)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.25
+                        },
+                        {
+                            label: 'Total Investido',
+                            data: investedSeries,
+                            borderColor: '#94a3b8',
+                            borderWidth: 2,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                title: (items) => {
+                                    const label = items[0].label;
+                                    return label === 'Início' ? 'Ano 0 (Início)' : `Ano ${label.replace(' a', '')}`;
+                                },
+                                label: (context) => {
+                                    return ` ${context.dataset.label}: ${formatEUR(context.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: 'Inter', size: 11 },
+                                color: '#64748b',
+                                maxTicksLimit: 12
+                            }
+                        },
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            border: { display: false },
+                            ticks: {
+                                font: { family: 'Inter', size: 11 },
+                                color: '#64748b',
+                                callback: (value) => {
+                                    if (value >= 1000000) return (value / 1000000).toFixed(1) + ' M€';
+                                    if (value >= 1000) return Math.round(value / 1000) + ' k€';
+                                    return value + ' €';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Atualiza KPIs, Gráfico e Tabela Detalhada
+         */
+        function updateSimulation() {
+            const initial = Math.max(0, Number(initialInput.value) || 0);
+            const monthly = Math.max(0, Number(monthlyInput.value) || 0);
+            let years = Math.max(5, Math.min(40, Math.round(Number(yearsInput.value) || 30)));
+
+            // Calcular KPIs para o horizonte selecionado
+            const finalML = calculateScenario(initial, monthly, years, RATE_MONEYLAB);
+            const finalGS = calculateScenario(initial, monthly, years, RATE_GOLDEN);
+            const finalDiff = finalGS.net - finalML.net;
+
+            kpiInvested.textContent = formatEUR(finalML.invested);
+            kpiInvestedSub.textContent = `Ao longo de ${years} anos`;
+            kpiMoneyLab.textContent = formatEUR(finalML.net);
+            kpiGolden.textContent = formatEUR(finalGS.net);
+            kpiDiff.textContent = '+' + formatEUR(finalDiff);
+
+            // Atualizar gráfico
+            updateChart(initial, monthly, years);
+
+            // Gerar lista de anos (de 5 em 5, garantindo que o ano final aparece sempre)
+            const tableYears = [];
+            for (let y = 5; y <= years; y += 5) {
+                tableYears.push(y);
+            }
+            if (tableYears[tableYears.length - 1] !== years) {
+                tableYears.push(years);
+            }
+
+            // Construir linhas da tabela
+            tableBody.innerHTML = tableYears.map((y) => {
+                const ml = calculateScenario(initial, monthly, y, RATE_MONEYLAB);
+                const gs = calculateScenario(initial, monthly, y, RATE_GOLDEN);
+                const diff = gs.net - ml.net;
+                const isFinal = y === years;
+                const rowBg = isFinal ? 'bg-slate-50' : 'bg-white';
+
+                return `
+                    <tr class="transition hover:bg-slate-50/90 ${isFinal ? 'bg-slate-50 font-semibold border-t-2 border-slate-200' : 'bg-white'}">
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 text-left font-bold text-slate-900 whitespace-nowrap sticky left-0 z-10 ${rowBg} shadow-[1px_0_0_0_#e2e8f0]">
+                            ${y} anos
+                        </td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap text-slate-700">${formatEUR(ml.invested)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap text-slate-600">${formatEUR(ml.gross)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap text-slate-400">−${formatEUR(ml.tax)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap font-bold text-indigo-700 bg-indigo-50/30">${formatEUR(ml.net)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap text-slate-600">${formatEUR(gs.gross)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap text-slate-400">−${formatEUR(gs.tax)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap font-bold text-emerald-700 bg-emerald-50/30">${formatEUR(gs.net)}</td>
+                        <td class="py-3 px-3 sm:py-3.5 sm:px-4 whitespace-nowrap font-bold text-teal-700">+${formatEUR(diff)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Sincronização bidirecional entre inputs numéricos e sliders
+        function bindControl(inputEl, sliderEl) {
+            sliderEl.addEventListener('input', () => {
+                inputEl.value = sliderEl.value;
+                updateSimulation();
+            });
+            inputEl.addEventListener('input', () => {
+                const val = Number(inputEl.value);
+                if (!isNaN(val)) {
+                    sliderEl.value = Math.max(Number(sliderEl.min), Math.min(Number(sliderEl.max), val));
+                }
+                updateSimulation();
+            });
+        }
+
+        bindControl(initialInput, initialSlider);
+        bindControl(monthlyInput, monthlySlider);
+        bindControl(yearsInput, yearsSlider);
+
+        // Inicializar ao carregar a página
+        window.addEventListener('DOMContentLoaded', updateSimulation);
+    </script>
+</body>
+</html>
